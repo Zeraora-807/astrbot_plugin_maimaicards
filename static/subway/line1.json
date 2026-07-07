@@ -1,0 +1,172 @@
+{
+    "line_name": "1号线",
+    "stations": [
+        {
+            "name": "张洼",
+            "name_en": "Zhangwa",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "兴华苑",
+            "name_en": "Xinghuayuan",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "瑶海公园",
+            "name_en": "Yaohai Park",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "合肥火车站",
+            "name_en": "Hefei Railway Station",
+            "interchange": ["3号线"],
+            "places": []
+        },
+        {
+            "name": "长淮",
+            "name_en": "Changhuai",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "明光路",
+            "name_en": "Mingguang Rd.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "大东门",
+            "name_en": "Dadongmen",
+            "interchange": ["2号线"],
+            "places": [
+                {"name": "风云再起淮河路店"},
+                {"name": "电玩猩合肥百盛店"}
+            ]
+        },
+        {
+            "name": "包公园",
+            "name_en": "Baogongyuan",
+            "interchange": [],
+            "places": [
+                {"name": "大玩家合肥包河万达店"}
+            ]
+        },
+        {
+            "name": "合工大南区",
+            "name_en": "Hefei University of Technology (Tunxi Rd. Camp. a.k.a South Camp.)",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "朱岗",
+            "name_en": "Zhugang",
+            "interchange": ["6号线"],
+            "places": []
+        },
+        {
+            "name": "秋浦河路",
+            "name_en": "Qiupuhe Rd.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "葛大店",
+            "name_en": "Gedadian",
+            "interchange": [],
+            "places": [
+                {"name": "真快活合肥包河店"}
+            ]
+        },
+        {
+            "name": "望湖城",
+            "name_en": "Wanghucheng",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "合肥南站",
+            "name_en": "Hefeinan Railway Station",
+            "interchange": ["4号线", "5号线"],
+            "places": []
+        },
+        {
+            "name": "南站南广场",
+            "name_en": "Hefeinan Railway Station South Square",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "骆岗",
+            "name_en": "Luogang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "高王",
+            "name_en": "Gaowang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "滨湖会展中心",
+            "name_en": "Binhu Convention & Exhibition Center",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "紫庐",
+            "name_en": "Zilu",
+            "interchange": [],
+            "places": [
+                {"name": "萌宝熊合肥悦方店"}
+            ]
+        },
+        {
+            "name": "塘西河公园",
+            "name_en": "Tangxihe Park",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "金斗公园",
+            "name_en": "Jindou Park",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "云谷路",
+            "name_en": "Yungu Rd.",
+            "interchange": ["5号线"],
+            "places": []
+        },
+        {
+            "name": "万达城",
+            "name_en": "Wandacheng",
+            "interchange": [],
+            "places": [
+                {"name": "星奇多合肥融创茂店"}
+            ]
+        },
+        {
+            "name": "万年埠",
+            "name_en": "Wannianbu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "丙子铺",
+            "name_en": "Bingzipu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "九联圩",
+            "name_en": "Jiulianwei",
+            "interchange": [],
+            "places": []
+        }
+    ]
+}

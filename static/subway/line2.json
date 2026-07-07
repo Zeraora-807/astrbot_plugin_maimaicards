@@ -1,0 +1,230 @@
+{
+    "line_name": "2号线",
+    "stations": [
+        {
+            "name": "南岗",
+            "name_en": "Nangang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "桂庄",
+            "name_en": "Guizhuang",
+            "interchange": [],
+            "places": [
+                {"name": "时代领风龙湖天街店"}
+            ]
+        },
+        {
+            "name": "汽车西站",
+            "name_en": "West Bus Station of Hefei",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "振兴路",
+            "name_en": "Zhenxing Rd.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "蜀山西",
+            "name_en": "Mountain of Shu (W)",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "大蜀山",
+            "name_en": "Mountain of Shu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "天柱路",
+            "name_en": "Tianzhu Rd.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "科学大道",
+            "name_en": "Kexue Ave.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "十里庙",
+            "name_en": "Shilimiao",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "西七里塘",
+            "name_en": "Xiqilitang",
+            "interchange": ["3号线"],
+            "places": []
+        },
+        {
+            "name": "五里墩",
+            "name_en": "Wulidun",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "三里庵",
+            "name_en": "Sanli'an",
+            "interchange": [],
+            "places": [
+                {"name": "骇客码头合肥国购店"},
+                {"name": "明日世界合肥蜀山之心店"},
+                {"name": "岚小馆合肥之心城鑫鹏大厦店"},
+                {"name": "和音屋之心城店"}
+            ]
+        },
+        {
+            "name": "安农大",
+            "name_en": "Anhui Agricultural University",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "三孝口",
+            "name_en": "Sanxiaokou",
+            "interchange": ["5号线"],
+            "places": []
+        },
+        {
+            "name": "四牌楼",
+            "name_en": "Sipailou",
+            "interchange": [],
+            "places": [
+                {"name": "风云再起淮河路店"},
+                {"name": "电玩猩合肥百盛店"}
+            ]
+        },
+        {
+            "name": "大东门",
+            "name_en": "Dadongmen",
+            "interchange": ["1号线"],
+            "places": [
+                {"name": "风云再起淮河路店"},
+                {"name": "电玩猩合肥百盛店"}
+            ]
+        },
+        {
+            "name": "三里街",
+            "name_en": "Sanlijie",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "东五里井",
+            "name_en": "Dongwulijing",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "东七里",
+            "name_en": "Dongqili",
+            "interchange": ["4号线"],
+            "places": [
+                {"name": "1号机长合肥瑶海天地店"}
+            ]
+        },
+        {
+            "name": "漕冲",
+            "name_en": "Caochong",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "东二十埠",
+            "name_en": "Dong'ershibu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "龙岗",
+            "name_en": "Longgang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "王岗",
+            "name_en": "Wanggang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "三十埠",
+            "name_en": "Sanshibu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "三十埠东",
+            "name_en": "Sanshibu (E)",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "祥和",
+            "name_en": "Xianghe",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "桂王",
+            "name_en": "Guiwang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "对河",
+            "name_en": "Duihe",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "店埠河",
+            "name_en": "Dianbuhe",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "排头",
+            "name_en": "Paitou",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "肥东站",
+            "name_en": "Feidong Railway Station",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "和睦湖",
+            "name_en": "Hemuhu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "马桥",
+            "name_en": "Maqiao",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "南沙河",
+            "name_en": "Nanshahe",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "撮镇",
+            "name_en": "Cuozhen",
+            "interchange": [],
+            "places": []
+        }
+    ]
+}

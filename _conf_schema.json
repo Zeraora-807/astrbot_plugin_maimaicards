@@ -1,0 +1,14 @@
+﻿{
+  "bot_name": {
+    "description": "Bot 名称",
+    "hint": "用于在查卡输出中显示",
+    "type": "string",
+    "default": "Bot"
+  },
+  "maij_token": {
+    "description": "查卡器 API Token",
+    "hint": "如无 Token，请向维护者申请",
+    "type": "string",
+    "default": ""
+  }
+}

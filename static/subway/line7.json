@@ -1,0 +1,101 @@
+{
+  "line": "7号线",
+  "stations": [
+    {
+      "name": "翡翠公园站",
+      "name_en": "Feicui Park",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "繁华大道站",
+      "name_en": "Fanhua Ave.",
+      "interchange": ["3号线"],
+      "places": []
+    },
+    {
+      "name": "徽园站",
+      "name_en": "Huiyuan",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "明珠广场站",
+      "name_en": "Mingzhu Square",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "天都路站",
+      "name_en": "Tiandu Rd",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "南艳湖北站",
+      "name_en": "Nanyanhu (N)",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "一六八中学站",
+      "name_en": "No.168 Middle School",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "合肥大学站",
+      "name_en": "Hefei University",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "南艳湖南站",
+      "name_en": "Nanyanhu (S)",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "要素大市场站",
+      "name_en": "Yaosu Market",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "滨湖医院站",
+      "name_en": "Binhu Hospital",
+      "interchange": [],
+      "places": ["电波屋合肥滨湖世纪金源店"]
+    },
+    {
+      "name": "紫庐站",
+      "name_en": "Zilu",
+      "interchange": ["1号线"],
+      "places": []
+    },
+    {
+      "name": "嵩山路站",
+      "name_en": "Songshan Rd",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "省文化和非遗馆站",
+      "name_en": "Provincial Cultural & Intangible Heritage Center",
+      "interchange": [],
+      "places": []
+    },
+    {
+      "name": "义城站（暂未开通换乘）",
+      "name_en": "Yicheng",
+      "interchange": ["5号线"],
+      "places": []
+    },
+    {
+      "name": "合肥四中站",
+      "name_en": "Hefei No.4 High School",
+      "interchange": [],
+      "places": []
+    }
+  ]
+}
