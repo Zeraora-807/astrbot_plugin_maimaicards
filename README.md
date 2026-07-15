@@ -29,6 +29,7 @@
 ```bash
 pip install -r requirements.txt
 python -m playwright install chromium
+apt install -y libnspr4 libnss3
 ```
 
 当前 Python 依赖只保留实际使用的：`aiohttp`、`jinja2`、`playwright`。
