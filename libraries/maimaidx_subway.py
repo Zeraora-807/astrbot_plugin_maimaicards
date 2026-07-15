@@ -1,4 +1,4 @@
-﻿# libraries/maimaidx_subway.py
+# libraries/maimaidx_subway.py
 import json
 from pathlib import Path
 from typing import Dict, Optional

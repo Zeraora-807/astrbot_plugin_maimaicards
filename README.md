@@ -1,4 +1,4 @@
-﻿# astrbot_plugin_maimaicards
+# astrbot_plugin_maimaicards
 
 基于 AstrBot 和 MaiJ 查卡器 API 的舞萌机厅排卡插件，当前聚焦合肥机厅人数查询、更新、公告、趋势和地铁沿线机厅展示。
 

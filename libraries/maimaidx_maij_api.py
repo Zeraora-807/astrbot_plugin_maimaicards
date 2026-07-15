@@ -1,4 +1,4 @@
-﻿# libraries/maimaidx_maij_api.py
+# libraries/maimaidx_maij_api.py
 from typing import Any, Dict, Optional
 
 import aiohttp

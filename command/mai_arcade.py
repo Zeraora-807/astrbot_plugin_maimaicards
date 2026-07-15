@@ -1,4 +1,4 @@
-﻿# command/mai_arcade.py
+# command/mai_arcade.py
 import asyncio
 import os
 import re

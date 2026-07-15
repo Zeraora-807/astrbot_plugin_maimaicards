@@ -1,4 +1,4 @@
-﻿{
+{
   "bot_name": {
     "description": "Bot 名称",
     "hint": "用于在查卡输出中显示",

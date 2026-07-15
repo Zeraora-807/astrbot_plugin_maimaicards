@@ -1,4 +1,4 @@
-﻿# command/mai_subway.py
+# command/mai_subway.py
 import asyncio
 import os
 import re
