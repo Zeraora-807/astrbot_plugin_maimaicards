@@ -6,8 +6,8 @@
     "default": "Bot"
   },
   "maij_token": {
-    "description": "查卡器 API Token",
-    "hint": "如无 Token，请向维护者申请",
+    "description": "MaiJ API Token（必填）",
+    "hint": "所有 MaiJ 接口均强制鉴权，请按官方文档向维护者申请",
     "type": "string",
     "default": ""
   }

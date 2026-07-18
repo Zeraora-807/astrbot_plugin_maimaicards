@@ -1,0 +1,93 @@
+{
+        "line_name": "S1线",
+        "stations": [
+            {
+                "name": "寿县炎刘",
+                "name_en": "Shouxian Yanliu",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "寿县经开区",
+                "name_en": "Shouxian Economic Development Zone",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "新桥1号航站楼",
+                "name_en": "Xinqiao Airport Terminal 1",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "新桥2号航站楼",
+                "name_en": "Xinqiao Airport Terminal 2",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "迎宾大道",
+                "name_en": "Yingbin Ave.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "未来湖",
+                "name_en": "Weilaihu",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "长兴湖",
+                "name_en": "Changxinghu",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "未来大科学城",
+                "name_en": "Future Great Science City",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "岗集",
+                "name_en": "Gangji",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "大杨",
+                "name_en": "Dayang",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "庐州公园",
+                "name_en": "Luzhou Park",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "合肥西站",
+                "name_en": "Hefeixi Railway Station",
+                "interchange": [
+                    "3号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "省中医院西区",
+                "name_en": "Anhui Provincial Hospital of Chinese Medicine West Campus",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "五里墩",
+                "name_en": "Wulidun",
+                "interchange": [
+                    "2号线"
+                ],
+                "places": []
+            }
+        ]
+    }

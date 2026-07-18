@@ -3,44 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 32px; background: #f5f6f8; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #222; }
-    .card { width: 760px; margin: 0 auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 16px 36px rgba(0,0,0,.08); }
-    .title { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; font-size: 30px; font-weight: 800; }
-    .title span:first-child { color: #ea6866; }
-    .timestamp { margin-bottom: 20px; padding-left: 10px; border-left: 3px solid #667eea; color: #888; font-size: 12px; line-height: 1.6; }
-    table { width: 100%; border-collapse: collapse; }
-    th { padding: 12px; background: #f8f9fb; border-bottom: 2px solid #e5e7eb; color: #555; font-size: 14px; text-align: left; }
-    td { padding: 11px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
-    th:nth-child(2), td:nth-child(2) { text-align: center; }
-    th:nth-child(3), td:nth-child(3) { text-align: right; }
-    .place-name { font-weight: 600; }
-    .update-time { font-family: Consolas, monospace; font-size: 12px; }
-    .place-count { font-size: 16px; font-weight: 800; }
-    .count-green { color: #27ae60; }
-    .count-yellow { color: #f39c12; }
-    .count-red { color: #e74c3c; }
-    .count-purple { color: #9b59b6; }
-    .footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid #eee; color: #999; font-size: 11px; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: {{ palette.primary|safe }}; --primary-ink: {{ palette.primary_ink|safe }};
+      --primary-soft: {{ palette.primary_soft|safe }}; --accent: {{ palette.accent|safe }};
+      --accent-soft: {{ palette.accent_soft|safe }}; --highlight: {{ palette.highlight|safe }};
+      --paper: {{ palette.paper|safe }}; --ink: #262724; --muted: #777972; --line: rgba(38,39,36,.09);
+    }
+    html, body { background: var(--paper); }
+    body { width: 760px; padding: 26px; overflow: hidden; color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: radial-gradient(circle at 10% 0%, var(--accent-soft), transparent 36%), radial-gradient(circle at 100% 100%, var(--primary-soft), transparent 42%), var(--paper); }
+    body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(120deg, rgba(255,255,255,.2), transparent 35%); }
+    .card { position: relative; z-index: 1; padding: 25px 27px 20px; border: 1px solid rgba(255,255,255,.78); border-radius: 24px; background: rgba(255,255,255,.62); backdrop-filter: blur(28px) saturate(130%); -webkit-backdrop-filter: blur(28px) saturate(130%); box-shadow: 0 22px 58px rgba(45,52,49,.12), inset 0 1px white; }
+    .masthead { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+    .kicker { color: var(--primary-ink); font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: 1.7px; text-transform: uppercase; }
+    h1 { margin-top: 10px; font: 800 29px/1.1 sans-serif; letter-spacing: -.8px; }
+    .summary { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--primary-soft); border: 1px solid rgba(255,255,255,.55); }
+    .summary strong { color: var(--primary-ink); font: 800 31px/1 "Segoe UI", sans-serif; letter-spacing: -1px; }
+    .summary span { color: var(--muted); font-size: 9px; line-height: 1.5; letter-spacing: 1px; }
+    .meta { display: flex; justify-content: space-between; margin: 16px 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .meta b { color: var(--primary-ink); font-weight: 600; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 5px; }
+    th { padding: 2px 12px 5px; color: #8a8c85; font-size: 9px; font-weight: 600; letter-spacing: 1.2px; text-align: left; }
+    th:nth-child(3), th:nth-child(4) { text-align: right; }
+    td { height: 42px; padding: 9px 12px; background: rgba(255,255,255,.48); border-top: 1px solid rgba(255,255,255,.75); border-bottom: 1px solid var(--line); font-size: 12px; }
+    td:first-child { width: 42px; color: color-mix(in srgb, var(--primary) 70%, #262724); font: 700 12px/1 "Segoe UI", sans-serif; border-left: 3px solid var(--primary); border-radius: 12px 0 0 12px; text-align: center; }
+    td:last-child { border-radius: 0 12px 12px 0; }
+    tr:nth-child(3n+2) td:first-child { border-left-color: var(--accent); }
+    tr:nth-child(3n) td:first-child { border-left-color: var(--highlight); }
+    .place-name { font-weight: 700; letter-spacing: .1px; }
+    .time-cell { color: var(--muted); text-align: right; font: 10px/1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+    .time-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+    .count-cell { text-align: right; }
+    .count { display: inline-flex; min-width: 54px; justify-content: flex-end; align-items: baseline; gap: 3px; font: 800 18px/1 "Segoe UI", sans-serif; letter-spacing: -.5px; }
+    .count small { color: var(--muted); font: 500 9px/1 sans-serif; }
+    .count-green { color: #3F8069; } .count-yellow { color: #B17825; } .count-red { color: #B64F43; } .count-purple { color: #76566F; }
+    .footer { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    .footer b { color: var(--primary-ink); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="title"><span>机厅人数</span><span>查询</span></div>
-    <div class="timestamp">更新时间：{{ timestamp }}<br>时间颜色：红色较新，蓝色较早</div>
+  <main class="card">
+    <header class="masthead">
+      <div><div class="kicker">实时数据</div><h1>机厅实时排行</h1></div>
+      <div class="summary"><strong>{{ total_count }}</strong><span>全市<br>在场人数</span></div>
+    </header>
+    <div class="meta"><span>采样时间 <b>{{ timestamp }}</b></span><span>圆点由蓝到红：数据由早到新</span></div>
     <table>
-      <thead><tr><th>机厅名称</th><th>最近更新时间</th><th>当前人数</th></tr></thead>
+      <thead><tr><th>序</th><th>场地</th><th>最近更新</th><th>人数</th></tr></thead>
       <tbody>
       {% for place in places %}
         <tr>
+          <td>{{ "%02d"|format(loop.index) }}</td>
           <td class="place-name">{{ place.name }}</td>
-          <td><span class="update-time" style="color: {{ place.time_color }}">{{ place.update_time_short }}</span></td>
-          <td><span class="place-count {{ place.count_class }}">{{ place.cardCount }} 人</span></td>
+          <td class="time-cell"><span class="time-dot" style="background:{{ place.time_color|safe }}"></span>{{ place.update_time_short }}</td>
+          <td class="count-cell"><span class="count {{ place.count_class }}">{{ place.cardCount }}<small>人</small></span></td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
-    <div class="footer">发送「机厅名 +n」更新人数 | 发送「地铁 线路号」查看沿线机厅 | Generated by {{ botname }}</div>
-  </div>
+    <footer class="footer"><span>发送「地铁 线路号」查看沿线机厅</span><b>{{ botname }}</b></footer>
+  </main>
 </body>
 </html>

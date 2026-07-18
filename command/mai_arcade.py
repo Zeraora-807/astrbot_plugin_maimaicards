@@ -8,8 +8,9 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 
 from .. import get_botname, log
-from ..libraries.maimaidx_maij_api import maij_api
+from ..libraries.maimaidx_maij_api import MaiJAPIError, maij_api
 from ..libraries.playwright_renderer import renderer
+from ..libraries.stats_presenter import prepare_stats_data
 from ..libraries.template_renderer import render_template
 
 
@@ -43,6 +44,17 @@ def _normalize_expression(expr: str) -> str:
     return expr.replace("＋", "+").replace("＝", "=").replace("－", "-").replace(" ", "")
 
 
+def _message_text(event: AstrMessageEvent) -> str:
+    return event.message_str.strip().removeprefix("/").strip()
+
+
+def _announcement_content(announcement: object) -> str | None:
+    if not isinstance(announcement, dict):
+        return None
+    content = announcement.get("content")
+    return str(content) if content else None
+
+
 async def arcade_person_handler(event: AstrMessageEvent):
     group_id = event.message_obj.group_id
     if not group_id:
@@ -63,17 +75,26 @@ async def arcade_person_handler(event: AstrMessageEvent):
         yield event.plain_result("格式错误。示例：泛时空 +2")
         return
 
-    result = await maij_api.update_card_count(
-        place_name=place_name,
-        uploader_id=int(event.get_sender_id()),
-        uploader_group_id=int(group_id),
-        update_expression=expr,
-    )
+    try:
+        result = await maij_api.update_card_count(
+            place_name=place_name,
+            uploader_id=int(event.get_sender_id()),
+            uploader_group_id=int(group_id),
+            update_expression=expr,
+        )
+    except MaiJAPIError as exc:
+        log.debug(
+            f"排卡更新未成功，静默忽略: "
+            f"place={place_name} code={exc.code} status={exc.status}"
+        )
+        return
 
     if result:
         msg = f"{result['name']} 当前人数: {result['cardCount']} 人"
         for ann in result.get("announcements", []):
-            msg += f"\n{ann['content']}"
+            content = _announcement_content(ann)
+            if content:
+                msg += f"\n{content}"
         yield event.plain_result(msg)
     else:
         log.warning(f"未找到机厅 {place_name}")
@@ -82,25 +103,35 @@ async def arcade_person_handler(event: AstrMessageEvent):
 async def arcade_person_implicit_handler(event: AstrMessageEvent):
     group_id = event.message_obj.group_id
     if not group_id:
-        yield event.plain_result("排卡功能仅在群聊中可用")
         return
 
-    match = re.match(r"^([^\s]+)\s?(\d+)\s?卡?$", event.message_str.strip())
-    if not match:
-        yield event.plain_result("格式错误。示例：泛时空 3")
-        return
-
-    result = await maij_api.update_card_count(
-        place_name=match.group(1).strip(),
-        uploader_id=int(event.get_sender_id()),
-        uploader_group_id=int(group_id),
-        update_expression=f"={match.group(2)}",
+    match = re.match(
+        r"^(?!地铁\s+)(?![\d\s]+卡?$)([^\s]+)\s?(\d+)\s?卡?$",
+        event.message_str.strip(),
     )
+    if not match:
+        return
+
+    try:
+        result = await maij_api.update_card_count(
+            place_name=match.group(1).strip(),
+            uploader_id=int(event.get_sender_id()),
+            uploader_group_id=int(group_id),
+            update_expression=f"={match.group(2)}",
+        )
+    except MaiJAPIError as exc:
+        log.debug(
+            f"隐式排卡未成功，静默忽略: "
+            f"place={match.group(1).strip()} code={exc.code} status={exc.status}"
+        )
+        return
 
     if result:
         msg = f"{result['name']} 当前人数: {result['cardCount']} 人"
         for ann in result.get("announcements", []):
-            msg += f"\n{ann['content']}"
+            content = _announcement_content(ann)
+            if content:
+                msg += f"\n{content}"
         yield event.plain_result(msg)
     else:
         log.warning(f"未找到机厅 {match.group(1).strip()}")
@@ -118,7 +149,14 @@ async def arcade_query_handler(event: AstrMessageEvent):
         yield event.plain_result("请指定机厅名")
         return
 
-    result = await maij_api.get_place(place_name, "common")
+    try:
+        result = await maij_api.get_place(place_name, "common")
+    except MaiJAPIError as exc:
+        log.debug(
+            f"机厅查询未成功，静默忽略: "
+            f"place={place_name} code={exc.code} status={exc.status}"
+        )
+        return
     if not result:
         log.warning(f"未找到机厅 {place_name}")
         return
@@ -139,15 +177,27 @@ async def arcade_query_handler(event: AstrMessageEvent):
         "total_count": result["cardCount"],
         "update_time": result["updateTime"][:16].replace("T", " "),
         "announcements": [
-            {"content": ann["content"], "expire_time": ann["expireTime"][:10]}
+            {
+                "content": content,
+                "expire_time": str(ann.get("expireTime") or "")[:10],
+            }
             for ann in result.get("announcements", [])
+            if isinstance(ann, dict)
+            if (content := _announcement_content(ann))
         ],
         "botname": get_botname(),
     }
 
-    img_path = await renderer.render_html(render_template("arcade.html", data), width=500)
-    yield event.image_result(img_path)
-    asyncio.create_task(delayed_cleanup(img_path))
+    try:
+        img_path = await renderer.render_html(render_template("arcade.html", data), width=500)
+        yield event.image_result(img_path)
+        asyncio.create_task(delayed_cleanup(img_path))
+    except Exception as exc:
+        logger.error(f"生成机厅详情图失败: {exc}")
+        yield event.plain_result(
+            f"{data['place_name']} 当前人数: {data['total_count']} 人\n"
+            f"更新时间: {data['update_time']}"
+        )
 
 
 async def city_ranking_handler(event: AstrMessageEvent):
@@ -155,7 +205,11 @@ async def city_ranking_handler(event: AstrMessageEvent):
         yield event.plain_result("格式：机厅几人 / jtj / 机厅列表")
         return
 
-    result = await maij_api.get_city_card()
+    try:
+        result = await maij_api.get_city_card()
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
     if not result:
         yield event.plain_result("获取机厅数据失败")
         return
@@ -175,22 +229,30 @@ async def city_ranking_handler(event: AstrMessageEvent):
 
     min_time = min(times) if times else now
     max_time = max(times) if times else now
-    places_data = [
-        {
-            "name": place["name"],
-            "cardCount": place["cardCount"],
-            "update_time_short": place["updateTime"][5:16].replace("T", " "),
-            "time_color": get_time_color(place["updateTime"], min_time, max_time),
-            "count_class": get_count_class(place["cardCount"]),
-        }
-        for place in updated
-    ]
+    places_data = []
+    for place, parsed_time in zip(updated, times):
+        card_count = int(place.get("cardCount", 0))
+        places_data.append(
+            {
+                "name": place.get("name", "未知机厅"),
+                "cardCount": card_count,
+                "update_time_short": parsed_time.strftime("%m-%d %H:%M"),
+                "time_color": get_time_color(
+                    parsed_time.isoformat(),
+                    min_time,
+                    max_time,
+                ),
+                "count_class": get_count_class(card_count),
+            }
+        )
     places_data.sort(key=lambda x: x["cardCount"])
 
     html = render_template(
         "ranking.html",
         {
             "places": places_data,
+            "total_count": sum(place["cardCount"] for place in places_data),
+            "palette_basis": "crowd",
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "botname": get_botname(),
         },
@@ -209,7 +271,11 @@ async def city_ranking_handler(event: AstrMessageEvent):
 
 
 async def city_announcements_handler(event: AstrMessageEvent):
-    result = await maij_api.get_city_card()
+    try:
+        result = await maij_api.get_city_card()
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
     if not result:
         yield event.plain_result("获取数据失败")
         return
@@ -241,9 +307,9 @@ async def add_announcement_handler(event: AstrMessageEvent):
         yield event.plain_result("公告功能仅在群聊中可用")
         return
 
-    match = re.match(r"^公告\s+(.+?)\s+(.+)$", event.message_str.strip())
+    match = re.match(r"^写公告\s+(.+?)\s+(.+)$", _message_text(event))
     if not match:
-        yield event.plain_result("格式错误。示例：公告 大唐 1p坏了，只能单刷")
+        yield event.plain_result("格式错误。示例：写公告 大唐 1p坏了，只能单刷")
         return
 
     place_name = match.group(1).strip()
@@ -252,12 +318,16 @@ async def add_announcement_handler(event: AstrMessageEvent):
         yield event.plain_result("公告内容不能超过 200 字")
         return
 
-    result = await maij_api.add_announcement(
-        place_name=place_name,
-        uploader_id=int(event.get_sender_id()),
-        uploader_group_id=int(group_id),
-        content=content,
-    )
+    try:
+        result = await maij_api.add_announcement(
+            place_name=place_name,
+            uploader_id=int(event.get_sender_id()),
+            uploader_group_id=int(group_id),
+            content=content,
+        )
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
 
     if result:
         expire_time = result.get("expireTime", "7天后")
@@ -272,57 +342,103 @@ async def renew_announcement_handler(event: AstrMessageEvent):
         yield event.plain_result("续期功能仅在群聊中可用")
         return
 
-    match = re.match(r"^续期\s+(.+?)\s+(\d+)$", event.message_str.strip())
+    match = re.match(r"^续期\s+(.+?)\s+(\d+)$", _message_text(event))
     if not match:
         yield event.plain_result("格式错误，示例：续期 泛时空 114514")
         return
 
-    result = await maij_api.renew_announcement(match.group(1).strip(), int(match.group(2)))
+    try:
+        result = await maij_api.renew_announcement(
+            match.group(1).strip(),
+            int(match.group(2)),
+            int(event.get_sender_id()),
+            int(group_id),
+        )
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
     if result:
-        yield event.plain_result(f"公告已续期一周\n{result['content']}\n新过期时间: {result['expireTime'][:10]}")
+        content = _announcement_content(result)
+        expire_time = str(result.get("expireTime") or "未知")[:10]
+        message = "公告已续期一周"
+        if content:
+            message += f"\n{content}"
+        message += f"\n新过期时间: {expire_time}"
+        yield event.plain_result(message)
     else:
         yield event.plain_result("续期失败，请检查机厅名和公告 ID")
 
 
 async def place_stats_handler(event: AstrMessageEvent):
-    match = re.match(r"^统计\s+(.+)$", event.message_str.strip())
+    match = re.match(r"^(?:stat|统计)\s+(.+)$", _message_text(event), re.IGNORECASE)
     if not match:
         yield event.plain_result("格式：统计 机厅名")
         return
 
     place_name = match.group(1).strip()
-    result = await maij_api.get_place_stats(place_name)
+    try:
+        result = await maij_api.get_place_stats(place_name)
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
     if not result or not result.get("data"):
         yield event.plain_result(f"暂无『{place_name}』的统计数据")
         return
 
-    data = result["data"]
-    data.sort(key=lambda x: x["time"], reverse=True)
-    msg = f"{result['placeName']} 最近一周人数趋势\n"
-    for item in data[:10]:
-        time_str = item["time"][5:16]
-        cnt = float(item["cnt"])
-        bar_len = min(int(cnt), 15)
-        bar = "■" * bar_len + "□" * (15 - bar_len)
-        msg += f"{time_str} {bar} {cnt:.1f}人\n"
-    msg += "\n发送『趋势 机厅名』查看图表"
-    yield event.plain_result(msg)
+    view_data = prepare_stats_data(result)
+    if not view_data:
+        yield event.plain_result(f"暂无『{place_name}』的有效统计数据")
+        return
+    view_data.update(
+        {
+            "generated_time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "botname": get_botname(),
+        }
+    )
+    try:
+        img_path = await renderer.render_html(
+            render_template("stats.html", view_data), width=600
+        )
+        yield event.image_result(img_path)
+        asyncio.create_task(delayed_cleanup(img_path))
+    except Exception as exc:
+        logger.error(f"渲染统计卡片失败: {exc}")
+        yield event.plain_result(
+            f"{view_data['place_name']}：当前 {view_data['latest']} 人，"
+            f"均值 {view_data['average']} 人，峰值 {view_data['maximum']} 人"
+        )
 
 
 async def place_trend_handler(event: AstrMessageEvent):
-    match = re.match(r"^(趋势|trend)\s+(.+)$", event.message_str.strip(), re.IGNORECASE)
+    match = re.match(r"^(趋势|trend)\s+(.+)$", _message_text(event), re.IGNORECASE)
     if not match:
         yield event.plain_result("格式：趋势 机厅名 或 trend 机厅名")
         return
 
     place_name = match.group(2).strip()
-    html = await maij_api.get_stats_html(place_name)
-    if not html:
+    try:
+        result = await maij_api.get_place_stats(place_name)
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
+    if not result or not result.get("data"):
         yield event.plain_result(f"无法生成『{place_name}』的趋势图")
         return
+    view_data = prepare_stats_data(result)
+    if not view_data:
+        yield event.plain_result(f"暂无『{place_name}』的有效趋势数据")
+        return
+    view_data.update(
+        {
+            "generated_time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "botname": get_botname(),
+        }
+    )
 
     try:
-        img_path = await renderer.render_html(html, width=1200)
+        img_path = await renderer.render_html(
+            render_template("trend.html", view_data), width=760
+        )
         yield event.image_result(img_path)
         asyncio.create_task(delayed_cleanup(img_path))
     except Exception as e:

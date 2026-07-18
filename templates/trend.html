@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: {{ palette.primary|safe }}; --primary-ink: {{ palette.primary_ink|safe }};
+      --primary-soft: {{ palette.primary_soft|safe }}; --accent: {{ palette.accent|safe }};
+      --accent-soft: {{ palette.accent_soft|safe }}; --highlight: {{ palette.highlight|safe }};
+      --paper: {{ palette.paper|safe }}; --ink: #242724; --muted: #747a75;
+      --line: rgba(36,39,36,.09);
+    }
+    html, body { background: var(--paper); }
+    body {
+      width: 760px; padding: 26px; overflow: hidden; color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 8% 0%, var(--accent-soft), transparent 37%),
+                  radial-gradient(circle at 100% 100%, var(--primary-soft), transparent 43%),
+                  var(--paper);
+    }
+    .card {
+      position: relative; padding: 25px 27px 20px; overflow: hidden; border-radius: 24px;
+      border: 1px solid rgba(255,255,255,.78); background: rgba(255,255,255,.63);
+      backdrop-filter: blur(28px) saturate(130%); -webkit-backdrop-filter: blur(28px) saturate(130%);
+      box-shadow: 0 22px 58px rgba(43,51,47,.12), inset 0 1px white;
+    }
+    .card::before { content: ""; position: absolute; top: 0; left: 27px; right: 27px; height: 3px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg,var(--primary),var(--accent),var(--highlight)); }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+    .label { color: var(--primary-ink); font-size: 10px; font-weight: 750; letter-spacing: 1.5px; }
+    h1 { margin-top: 7px; max-width: 440px; font-size: 27px; line-height: 1.18; letter-spacing: -.6px; }
+    .latest { display: flex; align-items: center; gap: 9px; padding: 10px 13px; border-radius: 15px; background: var(--primary-soft); }
+    .latest strong { color: var(--primary-ink); font-size: 28px; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+    .latest span { color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .chart-wrap { margin-top: 20px; padding: 14px 10px 7px; border-radius: 18px; background: rgba(255,255,255,.43); border: 1px solid rgba(255,255,255,.72); }
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .grid-line { stroke: rgba(36,39,36,.08); stroke-width: 1; stroke-dasharray: 3 5; }
+    .axis-label { fill: #858b86; font-size: 8px; font-family: "Segoe UI", sans-serif; }
+    .area { fill: url(#areaGradient); }
+    .trend-line { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .point { fill: white; stroke: var(--primary); stroke-width: 2; }
+    .point.peak { fill: var(--accent); stroke: white; stroke-width: 3; }
+    .point.latest { fill: var(--primary); stroke: white; stroke-width: 3; }
+    .point-label { fill: var(--primary-ink); font-size: 8px; font-weight: 750; font-family: "Segoe UI", sans-serif; }
+    .summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; }
+    .summary-item { padding: 11px 13px; border-radius: 13px; background: rgba(255,255,255,.43); }
+    .summary-item span { color: var(--muted); font-size: 9px; }
+    .summary-item b { display: block; margin-top: 5px; color: var(--primary-ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+    .summary-item b small { color: var(--muted); font-size: 8px; font-weight: 500; }
+    .footer { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    .footer b { color: var(--primary-ink); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="header">
+      <div><div class="label">TREND / {{ date_range }}</div><h1>{{ place_name }}</h1></div>
+      <div class="latest"><strong>{{ latest }}</strong><span>人<br>最近记录</span></div>
+    </header>
+    <section class="chart-wrap">
+      <svg viewBox="0 0 680 246" role="img" aria-label="{{ place_name }} 人数趋势">
+        <defs>
+          <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="{{ palette.primary|safe }}" stop-opacity=".28"/>
+            <stop offset="100%" stop-color="{{ palette.primary|safe }}" stop-opacity=".02"/>
+          </linearGradient>
+        </defs>
+        {% for tick in y_ticks %}
+        <line class="grid-line" x1="24" y1="{{ tick.y }}" x2="656" y2="{{ tick.y }}"/>
+        <text class="axis-label" x="18" y="{{ tick.y + 3 }}" text-anchor="end">{{ tick.label }}</text>
+        {% endfor %}
+        <polygon class="area" points="{{ area_points }}"/>
+        <polyline class="trend-line" points="{{ line_points }}"/>
+        {% for point in points %}
+        <circle class="point{% if point.is_peak %} peak{% endif %}{% if point.is_latest %} latest{% endif %}" cx="{{ point.x }}" cy="{{ point.y }}" r="{% if point.is_peak or point.is_latest %}5{% else %}3{% endif %}"/>
+        {% if point.is_peak or point.is_latest %}<text class="point-label" x="{{ point.x }}" y="{{ point.y - 10 }}" text-anchor="middle">{{ point.value_text }}</text>{% endif %}
+        {% endfor %}
+        {% for label in x_labels %}
+        <text class="axis-label" x="{{ label.x }}" y="231" text-anchor="{{ label.anchor }}">{{ label.label }}</text>
+        {% endfor %}
+      </svg>
+    </section>
+    <section class="summary">
+      <div class="summary-item"><span>平均人数</span><b>{{ average }}<small> 人</small></b></div>
+      <div class="summary-item"><span>最高人数 · {{ peak_time }}</span><b>{{ maximum }}<small> 人</small></b></div>
+      <div class="summary-item"><span>数据样本</span><b>{{ sample_count }}<small> 个</small></b></div>
+    </section>
+    <footer class="footer"><span>更新时间 {{ generated_time }}</span><b>{{ botname }}</b></footer>
+  </main>
+</body>
+</html>

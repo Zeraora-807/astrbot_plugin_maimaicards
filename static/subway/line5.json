@@ -1,0 +1,216 @@
+{
+        "line_name": "5号线",
+        "stations": [
+            {
+                "name": "汲桥路",
+                "name_en": "Jiqiao Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "六中菱湖校区",
+                "name_en": "Hefei No. 6 High School (Linghu Campus)",
+                "interchange": [
+                    "8号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "菱湖公园",
+                "name_en": "Linghu Park",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "北五里井",
+                "name_en": "Beiwulijing",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "海棠",
+                "name_en": "Haitang",
+                "interchange": [
+                    "3号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "白水坝",
+                "name_en": "Baishuiba",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "杏花公园",
+                "name_en": "Xinghua Park",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "三孝口",
+                "name_en": "Sanxiaokou",
+                "interchange": [
+                    "2号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "稻香楼",
+                "name_en": "Daoxianglou",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "中国科大东区",
+                "name_en": "USTC East Campus",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "市第三医院",
+                "name_en": "Hefei Third People's Hospital",
+                "interchange": [
+                    "6号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "休宁路",
+                "name_en": "Xiuning Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "凌大塘",
+                "name_en": "Lingdatang",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "望湖城西",
+                "name_en": "Wanghucheng West",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "合肥南站",
+                "name_en": "Hefeinan Railway Station",
+                "interchange": [
+                    "1号线",
+                    "4号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "盛大",
+                "name_en": "Shengda",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "包河苑",
+                "name_en": "Baoheyuan",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "义兴",
+                "name_en": "Yixing",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "大连路",
+                "name_en": "Dalian Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "花园大道",
+                "name_en": "Huayuan Ave.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "黄河路",
+                "name_en": "Huanghe Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "扬子江路",
+                "name_en": "Yangzijiang Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "义城",
+                "name_en": "Yicheng",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "省行政中心东",
+                "name_en": "Anhui Provincial Administrative Center East",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "方兴湖",
+                "name_en": "Fangxinghu",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "渡江纪念馆",
+                "name_en": "Crossing-the-Yangtze Campaign Memorial",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "沈湾",
+                "name_en": "Shenwan",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "华山路",
+                "name_en": "Huashan Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "云谷路",
+                "name_en": "Yungu Rd.",
+                "interchange": [
+                    "1号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "清水冲",
+                "name_en": "Qingshuichong",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "云川公园",
+                "name_en": "Yunchuan Park",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "滨湖竹园",
+                "name_en": "Binhu Zhuyuan",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "贵阳路",
+                "name_en": "Guiyang Rd.",
+                "interchange": [],
+                "places": []
+            }
+        ]
+    }

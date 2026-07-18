@@ -5,6 +5,8 @@ from typing import Dict, Optional
 
 from astrbot.api import logger
 
+from .subway_style import STANDARD_LINE_COLORS, normalize_line_name
+
 
 class SubwayData:
     def __init__(self):
@@ -21,30 +23,33 @@ class SubwayData:
             try:
                 with open(file, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                line_name = data.get("line_name")
+                # line_name 是当前字段；line 兼容早期线路文件。
+                line_name = data.get("line_name") or data.get("line")
                 if line_name:
+                    data.setdefault("line_name", line_name)
                     self.lines[line_name] = data
                     logger.info(f"加载地铁线路: {line_name}")
             except Exception as e:
                 logger.error(f"加载地铁数据失败 {file}: {e}")
 
     def get_line(self, line_name: str) -> Optional[dict]:
-        if "号线" not in line_name:
-            line_name = f"{line_name}号线"
-        return self.lines.get(line_name)
+        canonical = normalize_line_name(line_name)
+        result = self._find_line(canonical)
+        if result:
+            return result
+
+        # 支持运行期间新增或修改 line*.json，无需等到下次进程启动。
+        self._load_all()
+        return self._find_line(canonical)
+
+    def _find_line(self, canonical: str) -> Optional[dict]:
+        for stored_name, data in self.lines.items():
+            if normalize_line_name(stored_name) == canonical:
+                return data
+        return None
 
     def get_line_color(self, line_name: str) -> str:
-        colors = {
-            "1号线": "#EC4147",
-            "2号线": "#4072EF",
-            "3号线": "#268729",
-            "4号线": "#FC9828",
-            "5号线": "#B0D351",
-            "6号线": "#C99FCD",
-            "7号线": "#EAED26",
-            "8号线": "#00A9A9",
-        }
-        return colors.get(line_name, "#888888")
+        return STANDARD_LINE_COLORS.get(normalize_line_name(line_name), "#888888")
 
 
 subway = SubwayData()

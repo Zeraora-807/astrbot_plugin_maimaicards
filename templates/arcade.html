@@ -3,47 +3,78 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 32px; background: #f5f6f8; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #222; }
-    .card { width: 500px; margin: 0 auto; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 16px 36px rgba(0,0,0,.08); }
-    .title { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; font-size: 28px; font-weight: 800; }
-    .title span:first-child { color: #ea6866; }
-    .timestamp { margin-bottom: 22px; padding-left: 10px; border-left: 3px solid #667eea; color: #888; font-size: 12px; }
-    .place { padding: 20px; border-radius: 14px; background: #f8f9fb; }
-    .place-name { margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; font-size: 20px; font-weight: 800; }
-    .row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px dashed #e5e7eb; }
-    .row:last-child { border-bottom: 0; }
-    .game { font-size: 16px; font-weight: 600; }
-    .count { font-size: 24px; font-weight: 800; }
-    .mai { color: #5f8fe8; }
-    .chu { color: #d2b800; }
-    .total { margin-top: 10px; padding-top: 12px; border-top: 2px solid #e5e7eb; }
-    .total .count { color: #ea6866; font-size: 28px; }
-    .announcement { margin-top: 18px; padding: 14px; border-left: 4px solid #f39c12; border-radius: 10px; background: #fff8ed; }
-    .announcement-title { margin-bottom: 6px; color: #d97706; font-size: 13px; font-weight: 700; }
-    .announcement-content { color: #555; font-size: 14px; line-height: 1.5; }
-    .announcement-expire, .footer { color: #999; font-size: 11px; }
-    .footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid #eee; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: {{ palette.primary|safe }}; --primary-ink: {{ palette.primary_ink|safe }};
+      --primary-soft: {{ palette.primary_soft|safe }}; --accent: {{ palette.accent|safe }};
+      --accent-soft: {{ palette.accent_soft|safe }}; --highlight: {{ palette.highlight|safe }};
+      --highlight-soft: {{ palette.highlight_soft|safe }}; --paper: {{ palette.paper|safe }};
+      --ink: #242623; --muted: #73766f; --hairline: rgba(36,38,35,.10);
+    }
+    html, body { background: var(--paper); }
+    body {
+      width: 500px; padding: 24px; overflow: hidden; position: relative; color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 4% 0%, var(--accent-soft), transparent 38%),
+        radial-gradient(circle at 100% 100%, var(--primary-soft), transparent 44%),
+        linear-gradient(145deg, color-mix(in srgb, var(--paper) 88%, white), var(--paper));
+    }
+    body::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, rgba(255,255,255,.22), transparent 34%);
+    }
+    .card {
+      position: relative; z-index: 1; padding: 24px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.76); border-radius: 24px;
+      background: rgba(255,255,255,.62); backdrop-filter: blur(28px) saturate(130%);
+      -webkit-backdrop-filter: blur(28px) saturate(130%);
+      box-shadow: 0 22px 55px rgba(42,48,45,.12), inset 0 1px rgba(255,255,255,.9);
+    }
+    .card::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--primary), var(--accent), var(--highlight)); }
+    .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--primary-ink); font: 700 10px/1.2 "Segoe UI", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; background: var(--primary); border-radius: 2px; box-shadow: 0 0 0 4px var(--primary-soft); }
+    .header { display: flex; align-items: flex-start; justify-content: space-between; margin-top: 4px; }
+    h1 { max-width: 320px; font-size: 27px; line-height: 1.18; letter-spacing: -.6px; }
+    .logo { width: 44px; height: 44px; object-fit: contain; padding: 4px; border-radius: 13px; background: rgba(255,255,255,.72); border: 1px solid white; box-shadow: 0 8px 18px var(--primary-soft); }
+    .meta { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 20px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+    .time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .mood { color: var(--primary-ink); font-size: 10px; letter-spacing: .7px; }
+    .hero { display: grid; grid-template-columns: 1fr 104px; gap: 10px; margin-bottom: 10px; }
+    .game, .total { position: relative; min-height: 92px; padding: 15px; background: rgba(255,255,255,.50); border: 1px solid rgba(255,255,255,.72); border-radius: 16px; }
+    .total { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; background: color-mix(in srgb, var(--primary) 13%, rgba(255,255,255,.55)); }
+    .label { color: var(--muted); font-size: 11px; letter-spacing: 1px; }
+    .number { margin-top: 9px; color: var(--primary-ink); font: 800 32px/1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+    .number small { margin-left: 3px; color: var(--muted); font: 500 10px/1 sans-serif; }
+    .chu .number { color: color-mix(in srgb, var(--highlight) 70%, #242623); }
+    .total .number { margin: 0; color: color-mix(in srgb, var(--accent) 72%, #242623); font-size: 42px; }
+    .total::after { content: "TOTAL"; align-self: flex-end; color: var(--accent); font: 700 8px/1 "Segoe UI", sans-serif; letter-spacing: 1px; }
+    .announcement { margin-top: 14px; padding: 13px 14px 13px 18px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; }
+    .announcement-head { display: flex; justify-content: space-between; margin-bottom: 5px; color: color-mix(in srgb, var(--accent) 66%, #242623); font-size: 10px; font-weight: 800; letter-spacing: .8px; }
+    .announcement-body { font-size: 12px; line-height: 1.65; }
+    .footer { display: flex; justify-content: space-between; margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 9px; }
+    .footer b { color: var(--primary-ink); font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="title"><span>机厅详情</span><span>查询</span></div>
-    <div class="timestamp">更新时间：{{ update_time }}</div>
-    <div class="place">
-      <div class="place-name">{{ place_name }}</div>
-      <div class="row"><span class="game mai">舞萌</span><span class="count mai">{{ mai_count }} 人</span></div>
-      <div class="row"><span class="game chu">中二节奏</span><span class="count chu">{{ chu_count }} 人</span></div>
-      <div class="row total"><span class="game">总计</span><span class="count">{{ total_count }} 人</span></div>
-    </div>
+  <main class="card">
+    <header class="header">
+      <h1>{{ place_name }}</h1>
+      <img class="logo" src="{{ logo_data_uri|safe }}" alt="logo">
+    </header>
+    <div class="meta"><span class="time">更新于 {{ update_time }}</span></div>
+    <section class="hero">
+      <div class="game mai"><div class="label">舞萌 DX</div><div class="number">{{ mai_count }}<small>人</small></div></div>
+      <div class="total"><div class="label">现场合计</div><div class="number">{{ total_count }}<small>人</small></div></div>
+      <div class="game chu"><div class="label">中二节奏</div><div class="number">{{ chu_count }}<small>人</small></div></div>
+    </section>
     {% if announcements %}
-    <div class="announcement">
-      <div class="announcement-title">最新公告</div>
-      <div class="announcement-content">{{ announcements[0].content }}</div>
-      <div class="announcement-expire">有效期至 {{ announcements[0].expire_time }}</div>
-    </div>
+    <aside class="announcement">
+      <div class="announcement-head"><span>场地公告 / NOTICE</span><span>至 {{ announcements[0].expire_time }}</span></div>
+      <div class="announcement-body">{{ announcements[0].content }}</div>
+    </aside>
     {% endif %}
-    <div class="footer">发送「机厅名 +n」更新人数 | Generated by {{ botname }}</div>
-  </div>
+    <footer class="footer"><span>发送「机厅名 +n」更新现场人数</span><b>{{ botname }}</b></footer>
+  </main>
 </body>
 </html>

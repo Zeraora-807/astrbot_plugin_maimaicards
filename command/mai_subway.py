@@ -8,9 +8,10 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 
 from .. import get_botname
-from ..libraries.maimaidx_maij_api import maij_api
+from ..libraries.maimaidx_maij_api import MaiJAPIError, maij_api
 from ..libraries.maimaidx_subway import subway
 from ..libraries.playwright_renderer import renderer
+from ..libraries.subway_style import get_line_badge
 from ..libraries.template_renderer import render_template
 
 
@@ -20,6 +21,16 @@ async def delayed_cleanup(path: str, delay: float = 5.0):
         os.unlink(path)
     except OSError:
         pass
+
+
+def _first_announcement_content(place: dict) -> str | None:
+    for announcement in place.get("announcements") or []:
+        if not isinstance(announcement, dict):
+            continue
+        content = announcement.get("content")
+        if content:
+            return str(content)
+    return None
 
 
 async def subway_line_handler(event: AstrMessageEvent):
@@ -40,18 +51,33 @@ async def subway_line_handler(event: AstrMessageEvent):
         yield event.plain_result(f"{line_name} 暂无站点数据")
         return
 
-    result = await maij_api.get_city_card()
+    line_color = subway.get_line_color(line_name)
+    line_number = get_line_badge(line_name or line_input)
+
+    try:
+        result = await maij_api.get_city_card()
+    except MaiJAPIError as exc:
+        yield event.plain_result(exc.user_message())
+        return
     if not result:
         yield event.plain_result("获取机厅数据失败")
         return
 
-    place_map = {
-        place["name"]: {
-            "count": place["cardCount"],
-            "announcement": place["announcements"][0]["content"] if place.get("announcements") else None,
+    place_map = {}
+    for place in result.get("updatedPlaces") or []:
+        if not isinstance(place, dict):
+            continue
+        place_name = place.get("name")
+        if not place_name:
+            continue
+        try:
+            count = int(place.get("cardCount", 0))
+        except (TypeError, ValueError):
+            count = 0
+        place_map[place_name] = {
+            "count": count,
+            "announcement": _first_announcement_content(place),
         }
-        for place in result.get("updatedPlaces", [])
-    }
 
     stations = []
     for station in stations_data:
@@ -84,17 +110,34 @@ async def subway_line_handler(event: AstrMessageEvent):
             {
                 "name": station_name,
                 "name_en": station.get("name_en", ""),
-                "interchange": station.get("interchange", []),
+                "interchange": [
+                    {
+                        "name": interchange,
+                        "color": subway.get_line_color(interchange),
+                    }
+                    for interchange in station.get("interchange", [])
+                ],
+                "interchange_colors": [
+                    line_color,
+                    *[
+                        subway.get_line_color(interchange)
+                        for interchange in station.get("interchange", [])
+                    ],
+                ],
                 "places": station_places,
             }
         )
 
     data = {
         "line_name": line_name,
-        "line_color": subway.get_line_color(line_name),
+        "line_number": line_number,
+        "line_color": line_color,
         "update_time": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "stations": stations,
         "total_places": sum(1 for station in stations if station["places"]),
+        "total_count": sum(
+            place["count"] for station in stations for place in station["places"]
+        ),
         "botname": get_botname(),
     }
 

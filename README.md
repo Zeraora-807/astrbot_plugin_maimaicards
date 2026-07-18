@@ -20,19 +20,99 @@
 在 AstrBot 插件配置中设置：
 
 - `bot_name`：输出中显示的 Bot 名称，默认 `Bot`
-- `maij_token`：MaiJ 查卡器 API Token，可为空
+- `maij_token`：MaiJ 查卡器 API Token，必填；所有接口均强制鉴权
 
-管理员 ID 仍从 AstrBot 主配置的 `admins_id` 读取。
+Token 申请方式及接口说明见 [MaiJ 官方开发文档](https://docs.argonariod.tech/maij/)。
 
 ## 依赖
 
+### 运行环境
+
+- Python 3.12 或更高版本
+- AstrBot（插件宿主，需先完成安装并可正常启动）
+- MaiJ API Token（必填）
+- 可访问 MaiJ API 和趋势图所引用的 ECharts CDN 的网络环境
+
+### Python 依赖
+
+| 依赖 | 最低版本 | 用途 |
+| --- | --- | --- |
+| `aiohttp` | 3.8.5 | 异步请求 MaiJ API |
+| `jinja2` | 3.1.0 | 渲染机厅、排行和地铁 HTML 模板 |
+| `playwright` | 1.52.0 | 使用无头浏览器将 HTML 渲染为图片 |
+
+安装全部 Python 运行依赖：
+
 ```bash
 pip install -r requirements.txt
-python -m playwright install chromium
-apt install -y libnspr4 libnss3
 ```
 
-当前 Python 依赖只保留实际使用的：`aiohttp`、`jinja2`、`playwright`。
+### 浏览器依赖
+
+图片输出依赖 Playwright Chromium。安装 Python 包后还需要执行：
+
+```bash
+python -m playwright install chromium
+```
+
+在部分 Linux 或容器环境中，可以同时安装 Chromium 所需的系统库：
+
+```bash
+python -m playwright install --with-deps chromium
+```
+
+如果镜像较精简，需额外确认已安装 Chromium 运行所需的 NSS/NSPR 库和字体：
+
+```bash
+apt-get update
+apt-get install -y \
+  libnspr4 \
+  libnss3 \
+  fontconfig \
+  fonts-noto-cjk \
+  fonts-noto-color-emoji
+fc-cache -fv
+```
+
+其中：
+
+- `libnspr4`：Chromium 使用的 NSPR 运行库
+- `libnss3`：Chromium 的 NSS 安全与证书运行库
+- `fontconfig`：Linux 字体发现和缓存工具
+- `fonts-noto-cjk`：中文、日文和韩文字形，避免图片中的中文变成方框
+- `fonts-noto-color-emoji`：为公告等内容提供 Emoji 字形
+
+如使用自定义 `.ttf`、`.otf` 或 `.ttc` 字体文件，可将其复制到系统字体目录后刷新缓存：
+
+```bash
+mkdir -p /usr/local/share/fonts/maimaicards
+cp /path/to/fonts/* /usr/local/share/fonts/maimaicards/
+fc-cache -fv
+```
+
+可通过以下命令确认中文字体和依赖库已经可用：
+
+```bash
+fc-match "Noto Sans CJK SC"
+ldconfig -p | grep -E "libnspr4|libnss3"
+```
+
+### 开发与测试依赖
+
+运行项目测试和静态检查时还需要：
+
+| 依赖 | 用途 |
+| --- | --- |
+| `pytest` | 运行 API 契约测试 |
+| `ruff` | Python 静态检查 |
+
+```bash
+pip install pytest ruff
+pytest -q
+ruff check .
+```
+
+Python 标准库依赖包括 `asyncio`、`datetime`、`json`、`os`、`pathlib`、`re`、`tempfile`、`typing` 和 `urllib.parse`，无需额外安装。
 
 ## 项目结构
 

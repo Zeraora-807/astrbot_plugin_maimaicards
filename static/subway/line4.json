@@ -1,0 +1,228 @@
+{
+    "line_name": "4号线",
+    "stations": [
+        {
+            "name": "综保区",
+            "name_en": "Zongbaoqu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "安医一附院北区",
+            "name_en": "Anyi 1 Fuyuan Beiqu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "陶冲湖东",
+            "name_en": "Taochonghu East",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "十里村",
+            "name_en": "Shilicun",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "新海公园",
+            "name_en": "Xinhai Park",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "方庙",
+            "name_en": "Fangmiao",
+            "interchange": [
+                "3号线"
+            ],
+            "places": []
+        },
+        {
+            "name": "站塘",
+            "name_en": "Zhantang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "东七里",
+            "name_en": "Dongqili",
+            "interchange": [
+                "2号线"
+            ],
+            "places": []
+        },
+        {
+            "name": "唐桥",
+            "name_en": "Tangqiao",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "五里庙",
+            "name_en": "Wulimiao",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "尧渡河路",
+            "name_en": "Yaoduhe Rd.",
+            "interchange": [
+                "6号线"
+            ],
+            "places": []
+        },
+        {
+            "name": "工经学院",
+            "name_en": "Gongjing Xueyuan",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "葛大店南",
+            "name_en": "Gedadian South",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "望湖城南",
+            "name_en": "Wanghucheng South",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "合肥南站",
+            "name_en": "Hefeinan Railway Station",
+            "interchange": [
+                "1号线",
+                "5号线"
+            ],
+            "places": []
+        },
+        {
+            "name": "淝南",
+            "name_en": "Feinan",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "竹西",
+            "name_en": "Zhuxi",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "薛河",
+            "name_en": "Xuehe",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "南屏路",
+            "name_en": "Nanping Rd.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "姚公庙",
+            "name_en": "Yaogongmiao",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "天鹅湖东",
+            "name_en": "Tian'ehu East",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "天鹅湖",
+            "name_en": "Tian'ehu",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "图书馆",
+            "name_en": "Tushuguan",
+            "interchange": [
+                "3号线"
+            ],
+            "places": []
+        },
+        {
+            "name": "柳树塘",
+            "name_en": "Liushutang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "金桂",
+            "name_en": "Jingui",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "玉兰大道",
+            "name_en": "Yulan Ave.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "北雁湖",
+            "name_en": "Beiyanhu",
+            "interchange": [
+                "6号线"
+            ],
+            "places": []
+        },
+        {
+            "name": "复兴集",
+            "name_en": "Fuxingji",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "长安集",
+            "name_en": "Chang'anji",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "桃花潭",
+            "name_en": "Taohuatan",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "金小郢",
+            "name_en": "Jinxiaoying",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "铜锣寨路",
+            "name_en": "Tongluozhai Rd.",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "魏庄",
+            "name_en": "Weizhuang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "烧脉岗",
+            "name_en": "Shaomaigang",
+            "interchange": [],
+            "places": []
+        },
+        {
+            "name": "紫云湖",
+            "name_en": "Ziyunhu",
+            "interchange": [],
+            "places": []
+        }
+    ]
+}

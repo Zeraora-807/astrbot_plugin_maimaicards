@@ -1,0 +1,81 @@
+{
+        "line_name": "8号线",
+        "stations": [
+            {
+                "name": "北城高铁站",
+                "name_en": "Beicheng High-speed Railway Station",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "省立医院北区",
+                "name_en": "Anhui Provincial Hospital North Campus",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "双墩",
+                "name_en": "Shuangdun",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "北城世纪城",
+                "name_en": "Beicheng Century City",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "梅冲湖",
+                "name_en": "Meichonghu",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "金梅路",
+                "name_en": "Jinmei Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "双凤",
+                "name_en": "Shuangfeng",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "荷塘路",
+                "name_en": "Hetang Rd.",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "六中菱湖校区",
+                "name_en": "Hefei No. 6 High School (Linghu Campus)",
+                "interchange": [
+                    "5号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "庐阳经开区",
+                "name_en": "Luyang Economic Development Zone",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "杏林",
+                "name_en": "Xinglin",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "一里井",
+                "name_en": "Yilijing",
+                "interchange": [
+                    "3号线"
+                ],
+                "places": []
+            }
+        ]
+    }

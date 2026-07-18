@@ -1,0 +1,147 @@
+{
+        "line_name": "6号线",
+        "stations": [
+            {
+                "name": "青龙岗",
+                "name_en": "Qinglonggang",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "合肥七中",
+                "name_en": "Hefei No. 7 High School",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "量子科学中心",
+                "name_en": "Quantum Science Center",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "科大先研院",
+                "name_en": "USTC Institute of Advanced Technology",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "北雁湖",
+                "name_en": "Beiyanhu",
+                "interchange": [
+                    "4号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "开福寺",
+                "name_en": "Kaifusi",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "梦城",
+                "name_en": "Mengcheng",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "松荫桥",
+                "name_en": "Songyinqiao",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "洪岗",
+                "name_en": "Honggang",
+                "interchange": [
+                    "3号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "陆军兵种大学",
+                "name_en": "Lujun Bingzhong Daxue",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "南七里",
+                "name_en": "Nanqili",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "市第三医院",
+                "name_en": "Hefei Third People's Hospital",
+                "interchange": [
+                    "5号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "卫岗",
+                "name_en": "Weigang",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "朱岗",
+                "name_en": "Zhugang",
+                "interchange": [
+                    "1号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "尧渡河路",
+                "name_en": "Yaoduhe Rd.",
+                "interchange": [
+                    "4号线"
+                ],
+                "places": []
+            },
+            {
+                "name": "唐大楼",
+                "name_en": "Tangdalou",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "市儿童医院",
+                "name_en": "Hefei Children's Hospital",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "市博物馆",
+                "name_en": "Hefei City Museum",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "钢红",
+                "name_en": "Ganghong",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "大兴集",
+                "name_en": "Daxingji",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "伏龙",
+                "name_en": "Fulong",
+                "interchange": [],
+                "places": []
+            },
+            {
+                "name": "龙塘",
+                "name_en": "Longtang",
+                "interchange": [],
+                "places": []
+            }
+        ]
+    }

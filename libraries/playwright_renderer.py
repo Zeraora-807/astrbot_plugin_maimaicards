@@ -79,7 +79,7 @@ class PlaywrightRenderer:
                 import os
                 try:
                     os.unlink(tmp_path)
-                except:
+                except OSError:
                     pass
             raise
         finally:
@@ -92,6 +92,8 @@ class PlaywrightRenderer:
             await self._browser.close()
         if self._playwright:
             await self._playwright.stop()
+        self._browser = None
+        self._playwright = None
         logger.info("Playwright 资源已释放")
 
 
