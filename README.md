@@ -37,7 +37,7 @@ Token 申请方式及接口说明见 [MaiJ 官方开发文档](https://docs.argo
 
 | 依赖 | 最低版本 | 用途 |
 | --- | --- | --- |
-| `aiohttp` | 3.8.5 | 异步请求 MaiJ API |
+| `aiohttp` | 3.12.0 | 异步请求 MaiJ API |
 | `jinja2` | 3.1.0 | 渲染机厅、排行和地铁 HTML 模板 |
 | `playwright` | 1.52.0 | 使用无头浏览器将 HTML 渲染为图片 |
 
@@ -122,3 +122,11 @@ libraries/    MaiJ API、地铁数据、模板渲染、Playwright 截图
 static/       地铁线路 JSON 数据
 templates/    图片输出用 HTML 模板
 ```
+
+## MaiJ 连接与重试
+
+升级时请先更新依赖（aiohttp 3.12.0 起支持这里使用的客户端中间件）。插件首次请求时创建连接池，最多并发使用 8 条连接，卸载时关闭。各次请求使用当前 Token，不保留 Cookie，不跟随重定向。
+
+查询收到 502、503、504 时最多额外请求一次，共用 20 秒超时。人数调整和公告写操作禁止自动重发，包括底层对 PUT 的断线重试。写入时若断线，服务端可能已经受理，请先查询现状。
+
+在仓库根目录执行 `python -m unittest discover -s tests -v`，测试仅连接本地模拟服务。

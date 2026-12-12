@@ -102,4 +102,7 @@ class MaimaiDXPlugin(Star):
             yield result
 
     async def terminate(self):
-        await renderer.cleanup()
+        try:
+            await maij_api.close()
+        finally:
+            await renderer.cleanup()
