@@ -41,6 +41,23 @@ class MaiJAPI:
 
     def __init__(self):
         self.token: Optional[str] = None
+        self._session: aiohttp.ClientSession | None = None
+
+    def _get_session(self) -> aiohttp.ClientSession:
+        # No await between checking and assigning, even on concurrent first use.
+        if self._session is None or self._session.closed:
+            self._session = aiohttp.ClientSession(
+                connector=aiohttp.TCPConnector(limit=8),
+                timeout=aiohttp.ClientTimeout(total=20),
+                cookie_jar=aiohttp.DummyCookieJar(),
+            )
+        return self._session
+
+    async def close(self):
+        session, self._session = self._session, None
+        self.token = None
+        if session is not None:
+            await session.close()
 
     def set_token(self, token: str):
         self.token = token.strip() or None
@@ -52,72 +69,57 @@ class MaiJAPI:
         encoded = "/".join(quote(str(part), safe="") for part in parts)
         return f"{self.BASE_URL}/{encoded}"
 
-    async def _request_json(self, method: str, url: str, **kwargs):
+    async def _request(self, method: str, url: str, *, text: bool = False, **kwargs):
         if not self.token:
             raise MaiJAPIError("MaiJ API token is not configured", status=401, code=300)
 
+        session = self._get_session()
+        headers = self._get_headers()
+        if method != "GET":
+            # aiohttp can retry PUT after a disconnect. A relative count update
+            # such as "+1" is not idempotent, even though the API uses PUT.
+            attempted = False
+
+            async def send_once(request, handler):
+                nonlocal attempted
+                if attempted:
+                    raise MaiJAPIError("MaiJ write outcome unknown")
+                attempted = True
+                return await handler(request)
+
+            kwargs["middlewares"] = (send_once,)
+
         try:
-            timeout = aiohttp.ClientTimeout(total=20)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.request(method, url, headers=self._get_headers(), **kwargs) as resp:
-                    if 200 <= resp.status < 300:
-                        try:
-                            return await resp.json()
-                        except (aiohttp.ContentTypeError, ValueError) as exc:
+            async with asyncio.timeout(20):
+                for attempt in range(2):
+                    async with session.request(
+                        method, url, headers=headers, allow_redirects=False, **kwargs
+                    ) as resp:
+                        if 200 <= resp.status < 300:
+                            if text:
+                                return await resp.text()
+                            try:
+                                return await resp.json()
+                            except (aiohttp.ContentTypeError, ValueError) as exc:
+                                raise MaiJAPIError(
+                                    "MaiJ API returned invalid JSON", status=resp.status
+                                ) from exc
+
+                        if method != "GET" or attempt or resp.status not in {502, 503, 504}:
+                            try:
+                                payload = await resp.json()
+                            except (aiohttp.ContentTypeError, ValueError):
+                                payload = None
+                            error = payload if isinstance(payload, dict) else {}
+                            code = error.get("code")
+                            logger.error(f"MaiJ {method} failed: HTTP {resp.status}, code={code}")
                             raise MaiJAPIError(
-                                "MaiJ API returned invalid JSON",
-                                status=resp.status,
-                            ) from exc
-
-                    code = None
-                    message = ""
-                    try:
-                        payload = await resp.json()
-                        code = payload.get("code")
-                        message = str(payload.get("message", ""))
-                    except (aiohttp.ContentTypeError, ValueError):
-                        message = await resp.text()
-
-                    logger.error(
-                        f"MaiJ API 请求失败: {method} {url} "
-                        f"status={resp.status} code={code} message={message}"
-                    )
-                    raise MaiJAPIError(message, status=resp.status, code=code)
-        except MaiJAPIError:
-            raise
+                                str(error.get("message") or f"HTTP {resp.status}"),
+                                status=resp.status, code=code,
+                            )
+                    await asyncio.sleep(0.2)
         except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
-            logger.error(f"MaiJ API 请求异常: {exc}")
-            raise MaiJAPIError(str(exc)) from exc
-
-    async def _request_text(self, method: str, url: str, **kwargs):
-        if not self.token:
-            raise MaiJAPIError("MaiJ API token is not configured", status=401, code=300)
-
-        try:
-            timeout = aiohttp.ClientTimeout(total=20)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.request(method, url, headers=self._get_headers(), **kwargs) as resp:
-                    if 200 <= resp.status < 300:
-                        return await resp.text()
-
-                    code = None
-                    message = await resp.text()
-                    try:
-                        payload = await resp.json()
-                        code = payload.get("code")
-                        message = str(payload.get("message", message))
-                    except (aiohttp.ContentTypeError, ValueError):
-                        pass
-
-                    logger.error(
-                        f"MaiJ API 请求失败: {method} {url} "
-                        f"status={resp.status} code={code} message={message}"
-                    )
-                    raise MaiJAPIError(message, status=resp.status, code=code)
-        except MaiJAPIError:
-            raise
-        except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
-            logger.error(f"MaiJ API 请求异常: {exc}")
+            logger.error(f"MaiJ {method} failed: {type(exc).__name__}")
             raise MaiJAPIError(str(exc)) from exc
 
     async def update_card_count(
@@ -133,11 +135,11 @@ class MaiJAPI:
             "uploaderGroupId": uploader_group_id,
             "updateExpression": update_expression,
         }
-        return await self._request_json("PUT", url, json=data)
+        return await self._request("PUT", url, json=data)
 
     async def get_place(self, place_name: str, query_type: str = "common") -> Optional[Dict[str, Any]]:
         url = self._url("place", self.CITY, place_name)
-        return await self._request_json("GET", url, params={"queryType": query_type})
+        return await self._request("GET", url, params={"queryType": query_type})
 
     async def add_announcement(
         self,
@@ -154,7 +156,7 @@ class MaiJAPI:
                 "operatorGroupId": uploader_group_id,
             },
         }
-        return await self._request_json("POST", url, json=data)
+        return await self._request("POST", url, json=data)
 
     async def renew_announcement(
         self,
@@ -178,20 +180,20 @@ class MaiJAPI:
                 "operatorGroupId": operator_group_id,
             },
         }
-        return await self._request_json("PUT", url, json=data)
+        return await self._request("PUT", url, json=data)
 
     async def get_city_card(self) -> Optional[Dict[str, Any]]:
         url = self._url("city", self.CITY, "card")
-        return await self._request_json("GET", url)
+        return await self._request("GET", url)
 
     async def get_place_stats(self, place_name: str) -> Optional[Dict[str, Any]]:
         url = self._url("stat", self.CITY, place_name)
-        return await self._request_json("GET", url)
+        return await self._request("GET", url)
 
     async def get_stats_html(self, place_name: str, echarts_src_url: str = None) -> Optional[str]:
         url = self._url("stat", self.CITY, place_name, "render")
         params = {"echartsSrcUrl": echarts_src_url} if echarts_src_url else None
-        return await self._request_text("GET", url, params=params)
+        return await self._request("GET", url, text=True, params=params)
 
 
 maij_api = MaiJAPI()
